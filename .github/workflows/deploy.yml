@@ -66,12 +66,14 @@ jobs:
           npm run check-externes
           npm run check-seo
 
-      # La nuit, une faille nouvellement publiée dans un outil de construction est signalée
-      # sans bloquer la reconstruction (dates et ateliers passés retirés du site).
+      # Une faille nouvellement publiée dans un outil de construction ne bloque jamais la mise en ligne :
+      # les modifications de la cliente (Pages CMS) et la reconstruction de la nuit passent toujours.
+      # Elle est signalée en avertissement ici, et la tâche « veille » ci-dessous prévient la développeuse.
+      # Restent bloquants : secret publié par erreur, lien javascript:, site cassé (contrôles précédents).
       - name: Sécurité
         run: npm run check-securite
         env:
-          DEPENDANCES_NON_BLOQUANTES: ${{ github.event_name == 'schedule' }}
+          DEPENDANCES_NON_BLOQUANTES: 'true'
 
       - name: Installation du navigateur de test
         run: npx playwright install --with-deps chromium
@@ -80,6 +82,27 @@ jobs:
         run: npm run check-accessibilite
 
   # ── Préproduction (GitHub Pages, non indexée) ──
+  # Veille des dépendances, chaque nuit, indépendante de la mise en ligne (qui ne l'attend pas) :
+  # en cas de faille élevée ou critique, cette tâche échoue et GitHub prévient par e-mail.
+  # Mise à jour à faire sans urgence (npm audit fix, ou la proposition de Dependabot).
+  veille:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v7
+
+      - name: Installation de Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Failles connues des dépendances
+        run: |
+          npm ci --no-audit --no-fund
+          npm audit --audit-level=high
+
   preproduction:
     needs: controles
     if: vars.PREPRODUCTION == 'true' && github.event_name != 'schedule'
