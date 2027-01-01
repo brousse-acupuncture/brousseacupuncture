@@ -223,7 +223,11 @@ les actualités et ateliers saisis dans Pages CMS.
 ## Avant chaque mise en ligne
 
 Automatique, à chaque push (bloquants dans le workflow) : `check-externes`, `check-seo`,
-`check-securite`, `check-accessibilite`. Sur sa machine, avant une livraison : `npm run audits`
+`check-securite`, `check-accessibilite`. Exception voulue : une faille publiée dans un outil
+(dépendance npm) ne bloque jamais la mise en ligne, pour que les modifications de la cliente dans
+Pages CMS passent toujours. Elle apparaît en avertissement, et la tâche « veille », chaque nuit,
+échoue et prévient par e-mail : mettre à jour sans urgence (`npm audit fix` ou Dependabot).
+Sur sa machine, avant une livraison : `npm run audits`
 (ajoute Lighthouse, trop variable sur les serveurs de GitHub pour bloquer l'envoi).
 Les scores 96 de la galerie et des ateliers viennent de l'apparition au défilement, mesurée
 pendant le fondu : ce n'est pas un défaut réel.
