@@ -229,8 +229,8 @@ Pages CMS passent toujours. Elle apparaît en avertissement, et la tâche « vei
 échoue et prévient par e-mail : mettre à jour sans urgence (`npm audit fix` ou Dependabot).
 Sur sa machine, avant une livraison : `npm run audits`
 (ajoute Lighthouse, trop variable sur les serveurs de GitHub pour bloquer l'envoi).
-Les scores 96 de la galerie et des ateliers viennent de l'apparition au défilement, mesurée
-pendant le fondu : ce n'est pas un défaut réel.
+L'apparition au défilement est un glissement, sans fondu : un fondu faisait tomber les scores
+d'accessibilité à 96 (textes mesurés à moitié transparents).
 
 À la main, une fois en ligne :
 - [ ] `http://`, `http://www.`, `https://www.` arrivent sur `https://brousseacupuncture.com/`.
